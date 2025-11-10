@@ -15,13 +15,8 @@ export class DeleteUserUseCase {
       throw new NotFound("Usuário não encontrado");
     }
 
-    // Deleta todos os comentários feitos pelo usuário
-    await this.commentRepository.deleteByUserId(id);
-
-    // Deleta todos os comentários no perfil do usuário
     await this.commentRepository.deleteByTargetUserId(id);
 
-    // Deleta o usuário
     await this.userRepository.delete(id);
 
     return { message: "Usuário deletado com sucesso" };

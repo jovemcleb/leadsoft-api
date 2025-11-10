@@ -10,7 +10,10 @@ import { UserDocument } from "./dto/UserDocument";
 export class UserRepositoryAdapter implements UserRepository {
   constructor(private readonly store: DocumentStore) {}
 
-  async create(user: CreateUserInput, imageBuffer?: Buffer): Promise<CreateUserOutput> {
+  async create(
+    user: CreateUserInput,
+    imageBuffer?: Buffer
+  ): Promise<CreateUserOutput> {
     const session = this.store.openSession();
 
     try {
@@ -19,8 +22,7 @@ export class UserRepositoryAdapter implements UserRepository {
       const now = new Date().toISOString();
 
       let pathImage = user.pathImage;
-      
-      // Se há imagem, define o nome do attachment
+
       if (imageBuffer) {
         pathImage = `profile-${userId.value}.jpg`;
       }
@@ -44,7 +46,6 @@ export class UserRepositoryAdapter implements UserRepository {
       const metadata = session.advanced.getMetadataFor(doc);
       metadata["@collection"] = "Users";
 
-      // Se há imagem, armazena como attachment na mesma transação
       if (imageBuffer && pathImage) {
         session.advanced.attachments.store(
           id,

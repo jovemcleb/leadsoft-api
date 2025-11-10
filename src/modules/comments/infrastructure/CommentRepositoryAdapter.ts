@@ -6,6 +6,19 @@ import { CommentDocument } from "./dto/CommentDocument";
 export class CommentRepositoryAdapter implements CommentRepository {
   constructor(private readonly store: DocumentStore) {}
 
+  private async deleteByQuery(
+    query: string,
+    queryParameters: Record<string, any>
+  ): Promise<void> {
+    const indexQuery = new IndexQuery();
+    indexQuery.query = query;
+    indexQuery.queryParameters = queryParameters as any;
+
+    const deleteOperation = new DeleteByQueryOperation(indexQuery);
+    const operation = await this.store.operations.send(deleteOperation);
+    await operation.waitForCompletion();
+  }
+
   async create(comment: Comment): Promise<void> {
     const session = this.store.openSession();
 
@@ -84,24 +97,13 @@ export class CommentRepositoryAdapter implements CommentRepository {
   }
 
   async deleteByUserId(userId: string): Promise<void> {
-    const indexQuery = new IndexQuery();
-    indexQuery.query = `from Comments where userId = $userId`;
-    indexQuery.queryParameters = { userId } as any;
-
-    const deleteOperation = new DeleteByQueryOperation(indexQuery);
-
-    const operation = await this.store.operations.send(deleteOperation);
-    await operation.waitForCompletion();
+    await this.deleteByQuery(`from Comments where userId = $userId`, { userId });
   }
 
   async deleteByTargetUserId(targetUserId: string): Promise<void> {
-    const indexQuery = new IndexQuery();
-    indexQuery.query = `from Comments where targetUserId = $targetUserId`;
-    indexQuery.queryParameters = { targetUserId } as any;
-
-    const deleteOperation = new DeleteByQueryOperation(indexQuery);
-
-    const operation = await this.store.operations.send(deleteOperation);
-    await operation.waitForCompletion();
+    await this.deleteByQuery(
+      `from Comments where targetUserId = $targetUserId`,
+      { targetUserId }
+    );
   }
 }
