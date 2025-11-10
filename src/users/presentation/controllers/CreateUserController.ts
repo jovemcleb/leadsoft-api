@@ -1,8 +1,8 @@
 import { FastifyRequest } from "fastify";
+import { UserAlreadyExists } from "../../../shared/errors/UserAlreadyExists";
 import { Controller, IResponse } from "../../../shared/interfaces/IController";
 import { CreateUserUseCase } from "../../application/CreateUserUseCase";
 import { CreateUserBody } from "../schemas/createUserSchema";
-import { UserAlreadyExists } from "../../../shared/errors/UserAlreadyExists";
 
 export class CreateUserController implements Controller {
   constructor(private readonly createUserUseCase: CreateUserUseCase) {}
