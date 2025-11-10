@@ -1,6 +1,7 @@
 import DocumentStore from "ravendb";
 import { CreateUserInput } from "../application/dto/CreateUserInput";
 import { CreateUserOutput } from "../application/dto/CreateUserOutput";
+import { UpdateUserInput } from "../application/dto/UpdateUserInput";
 import { User } from "../domain/entities/User";
 import { UserRepository } from "../domain/ports/UserRepository";
 import { UserId } from "../domain/value-objects/UserId";
@@ -122,6 +123,33 @@ export class UserRepositoryAdapter implements UserRepository {
         doc.role,
         doc.pathImage
       );
+    } finally {
+      session.dispose();
+    }
+  }
+
+  async update(user: UpdateUserInput): Promise<void> {
+    const session = this.store.openSession();
+
+    try {
+      const doc = await session.load<UserDocument>(`Users/${user.id}`);
+
+      if (!doc) {
+        throw new Error("User not found");
+      }
+
+      // Atualiza apenas os campos fornecidos
+      Object.entries(user).forEach(([key, value]) => {
+        if (key !== "id" && value !== undefined) {
+          if (key === "birthdate" && value instanceof Date) {
+            doc[key] = value.toISOString();
+          } else {
+            doc[key as keyof UserDocument] = value as any;
+          }
+        }
+      });
+
+      await session.saveChanges();
     } finally {
       session.dispose();
     }

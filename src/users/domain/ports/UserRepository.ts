@@ -1,5 +1,6 @@
 import { CreateUserInput } from "../../application/dto/CreateUserInput";
 import { CreateUserOutput } from "../../application/dto/CreateUserOutput";
+import { UpdateUserInput } from "../../application/dto/UpdateUserInput";
 
 import { User } from "../entities/User";
 
@@ -8,4 +9,5 @@ export abstract class UserRepository {
   abstract findById(id: string): Promise<User | null>;
   abstract findByEmail(email: string): Promise<User | null>;
   abstract findByCpf(cpf: string): Promise<User | null>;
+  abstract update(user: UpdateUserInput): Promise<void>;
 }
