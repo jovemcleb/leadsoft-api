@@ -5,14 +5,16 @@ export type UserRole = "candidate" | "admin";
 
 export class User {
   private readonly _id: UserId;
+  private readonly _cpf: string;
+  private readonly _role: UserRole;
+  private readonly _createdAt: Date;
   private _name: string;
-  private _cpf: string;
   private _email: string;
   private _password: string;
   private _birthdate: Date;
   private _description: string;
   private _pathImage?: string;
-  private _role: UserRole;
+  private _updatedAt: Date;
 
   constructor(
     id: UserId,
@@ -23,17 +25,21 @@ export class User {
     birthdate: Date,
     description: string,
     role: UserRole = "candidate",
-    pathImage?: string
+    pathImage?: string,
+    createdAt?: Date,
+    updatedAt?: Date
   ) {
     this._id = id;
-    this._name = name;
     this._cpf = cpf;
+    this._role = role;
+    this._createdAt = createdAt || new Date();
+    this._name = name;
     this._email = email;
     this._password = password;
     this._birthdate = birthdate;
     this._description = description;
-    this._role = role;
     this._pathImage = pathImage;
+    this._updatedAt = updatedAt || new Date();
   }
 
   get id(): UserId {
@@ -72,6 +78,44 @@ export class User {
     return this._pathImage;
   }
 
+  get createdAt(): Date {
+    return this._createdAt;
+  }
+
+  get updatedAt(): Date {
+    return this._updatedAt;
+  }
+
+  updateName(newName: string): void {
+    this._name = newName;
+    this._updatedAt = new Date();
+  }
+
+  updateEmail(newEmail: string): void {
+    this._email = newEmail;
+    this._updatedAt = new Date();
+  }
+
+  updatePassword(newPassword: string): void {
+    this._password = newPassword;
+    this._updatedAt = new Date();
+  }
+
+  updateBirthdate(newBirthdate: Date): void {
+    this._birthdate = newBirthdate;
+    this._updatedAt = new Date();
+  }
+
+  updateDescription(newDescription: string): void {
+    this._description = newDescription;
+    this._updatedAt = new Date();
+  }
+
+  updatePathImage(newPathImage: string | undefined): void {
+    this._pathImage = newPathImage;
+    this._updatedAt = new Date();
+  }
+
   toPublicDTO() {
     return {
       id: this._id.value,
@@ -82,6 +126,8 @@ export class User {
       description: this._description,
       role: this._role,
       pathImage: this._pathImage,
+      createdAt: this._createdAt.toISOString(),
+      updatedAt: this._updatedAt.toISOString(),
     };
   }
 
