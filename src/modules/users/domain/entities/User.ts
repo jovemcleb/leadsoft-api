@@ -1,3 +1,4 @@
+import { env } from "../../../../main/config/env";
 import { CreateUserInput } from "../../application/dto/CreateUserInput";
 import { UserId } from "../value-objects/UserId";
 
@@ -117,6 +118,8 @@ export class User {
   }
 
   toPublicDTO() {
+    const apiBaseUrl = env.API_BASE_URL;
+
     return {
       id: this._id.value,
       name: this._name,
@@ -125,7 +128,9 @@ export class User {
       birthdate: this._birthdate.toISOString(),
       description: this._description,
       role: this._role,
-      pathImage: this._pathImage,
+      pathImage: this._pathImage
+        ? `${apiBaseUrl}/users/${this._id.value}/image`
+        : null,
       createdAt: this._createdAt.toISOString(),
       updatedAt: this._updatedAt.toISOString(),
     };

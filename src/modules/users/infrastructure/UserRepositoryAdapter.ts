@@ -10,13 +10,20 @@ import { UserDocument } from "./dto/UserDocument";
 export class UserRepositoryAdapter implements UserRepository {
   constructor(private readonly store: DocumentStore) {}
 
-  async create(user: CreateUserInput): Promise<CreateUserOutput> {
+  async create(user: CreateUserInput, imageBuffer?: Buffer): Promise<CreateUserOutput> {
     const session = this.store.openSession();
 
     try {
       const userId = UserId.create();
       const id = `Users/${userId.value}`;
       const now = new Date().toISOString();
+
+      let pathImage = user.pathImage;
+      
+      // Se há imagem, define o nome do attachment
+      if (imageBuffer) {
+        pathImage = `profile-${userId.value}.jpg`;
+      }
 
       const doc: UserDocument = {
         id: userId.value,
@@ -27,7 +34,7 @@ export class UserRepositoryAdapter implements UserRepository {
         birthdate: user.birthdate.toISOString(),
         description: user.description,
         role: user.role || "candidate",
-        pathImage: user.pathImage,
+        pathImage: pathImage,
         createdAt: now,
         updatedAt: now,
       };
@@ -36,6 +43,16 @@ export class UserRepositoryAdapter implements UserRepository {
 
       const metadata = session.advanced.getMetadataFor(doc);
       metadata["@collection"] = "Users";
+
+      // Se há imagem, armazena como attachment na mesma transação
+      if (imageBuffer && pathImage) {
+        session.advanced.attachments.store(
+          id,
+          pathImage,
+          imageBuffer,
+          "image/jpeg"
+        );
+      }
 
       await session.saveChanges();
 
@@ -200,6 +217,61 @@ export class UserRepositoryAdapter implements UserRepository {
           new Date(doc.updatedAt)
         );
       });
+    } finally {
+      session.dispose();
+    }
+  }
+
+  async updateImage(userId: string, imageBuffer: Buffer): Promise<void> {
+    const session = this.store.openSession();
+
+    try {
+      const userDocId = `Users/${userId}`;
+      const doc = await session.load<UserDocument>(userDocId);
+
+      if (!doc) {
+        throw new Error("User not found");
+      }
+
+      const attachmentName = `profile-${userId}.jpg`;
+
+      session.advanced.attachments.store(
+        userDocId,
+        attachmentName,
+        imageBuffer,
+        "image/jpeg"
+      );
+
+      doc.pathImage = attachmentName;
+      doc.updatedAt = new Date().toISOString();
+
+      await session.saveChanges();
+    } finally {
+      session.dispose();
+    }
+  }
+
+  async getImageBuffer(userId: string): Promise<Buffer | null> {
+    const session = this.store.openSession();
+
+    try {
+      const userDocId = `Users/${userId}`;
+      const doc = await session.load<UserDocument>(userDocId);
+
+      if (!doc || !doc.pathImage) {
+        return null;
+      }
+
+      const attachment = await session.advanced.attachments.get(
+        userDocId,
+        doc.pathImage
+      );
+
+      if (!attachment || !attachment.data) {
+        return null;
+      }
+
+      return Buffer.from(attachment.data as any);
     } finally {
       session.dispose();
     }

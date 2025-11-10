@@ -6,7 +6,7 @@ import { CreateUserInput } from "./dto/CreateUserInput";
 export class CreateUserUseCase {
   constructor(private readonly userRepository: UserRepository) {}
 
-  async execute(user: CreateUserInput) {
+  async execute(user: CreateUserInput, imageBuffer?: Buffer) {
     const emailExists = await this.userRepository.findByEmail(user.email);
 
     if (emailExists) {
@@ -21,10 +21,13 @@ export class CreateUserUseCase {
 
     const hashedPassword = await hash(user.password);
 
-    const newUser = await this.userRepository.create({
-      ...user,
-      password: hashedPassword,
-    });
+    const newUser = await this.userRepository.create(
+      {
+        ...user,
+        password: hashedPassword,
+      },
+      imageBuffer
+    );
 
     return newUser;
   }

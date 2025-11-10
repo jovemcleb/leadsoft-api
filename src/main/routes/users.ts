@@ -8,12 +8,12 @@ import { makeListUsersController } from "../../modules/users/presentation/factor
 import { makeLoginController } from "../../modules/users/presentation/factories/makeLoginController";
 import { makeUpdateUserController } from "../../modules/users/presentation/factories/makeUpdateUserController";
 
-import { createUserRouteSchema } from "../../modules/users/presentation/schemas/createUserSchema";
 import { deleteUserRouteSchema } from "../../modules/users/presentation/schemas/deleteUserSchema";
 import { getUserRouteSchema } from "../../modules/users/presentation/schemas/getUserSchema";
 import { listUsersRouteSchema } from "../../modules/users/presentation/schemas/listUsersSchema";
 import { loginRouteSchema } from "../../modules/users/presentation/schemas/loginSchema";
 import { updateUserRouteSchema } from "../../modules/users/presentation/schemas/updateUserSchema";
+import { createUserRouteSchema } from "../../modules/users/presentation/schemas/createUserSchema";
 
 export const userRoutes: FastifyPluginAsync = async (
   fastify: FastifyInstance

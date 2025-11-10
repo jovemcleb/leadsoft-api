@@ -5,11 +5,13 @@ import { UpdateUserInput } from "../../application/dto/UpdateUserInput";
 import { User } from "../entities/User";
 
 export abstract class UserRepository {
-  abstract create(user: CreateUserInput): Promise<CreateUserOutput>;
+  abstract create(user: CreateUserInput, imageBuffer?: Buffer): Promise<CreateUserOutput>;
   abstract findById(id: string): Promise<User | null>;
   abstract findByEmail(email: string): Promise<User | null>;
   abstract findByCpf(cpf: string): Promise<User | null>;
   abstract update(user: UpdateUserInput): Promise<void>;
   abstract delete(id: string): Promise<void>;
   abstract findAll(): Promise<User[]>;
+  abstract updateImage(userId: string, imageBuffer: Buffer): Promise<void>;
+  abstract getImageBuffer(userId: string): Promise<Buffer | null>;
 }

@@ -35,8 +35,9 @@ export const updateUserRouteSchema = {
       role: z.enum(["candidate", "admin"]).describe("Tipo de usuário."),
       pathImage: z
         .string()
+        .nullable()
         .optional()
-        .describe("Caminho da imagem do usuário."),
+        .describe("URL da imagem de perfil do usuário."),
       createdAt: z.string().describe("Data de criação do usuário."),
       updatedAt: z.string().describe("Data da última atualização do usuário."),
     }),

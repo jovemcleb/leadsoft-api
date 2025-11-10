@@ -1,5 +1,6 @@
 import fastifySwagger from "@fastify/swagger";
 import scalarAPIReference from "@scalar/fastify-api-reference";
+import fastifyMultipart from "@fastify/multipart";
 import { fastify as Fastify } from "fastify";
 import {
   jsonSchemaTransform,
@@ -49,6 +50,12 @@ if (process.env.NODE_ENV === "development") {
 
 fastify.setValidatorCompiler(validatorCompiler);
 fastify.setSerializerCompiler(serializerCompiler);
+
+fastify.register(fastifyMultipart, {
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB
+  },
+});
 
 fastify.register(ravenDBPlugin);
 fastify.register(authenticationPlugin);
