@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "main": "index.js",
   "license": "MIT",
+  "scripts": {
+    "dev": "tsx watch src/main/server.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "start": "node dist/main/server.js"
+  },
   "dependencies": {
     "@fastify/jwt": "^10.0.0",
     "@fastify/swagger": "^9.5.2",
