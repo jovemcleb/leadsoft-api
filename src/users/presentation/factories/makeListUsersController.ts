@@ -1,10 +1,10 @@
 import { FastifyInstance } from "fastify";
-import { ListUsersUseCase } from "../../application/ListUsersUseCase";
+import { makeListUsersUseCase } from "../../application/factories/makeListUsersUseCase";
+import { makeUserRepository } from "../../infrastructure/factories/makeUserRepository";
 import { ListUsersController } from "../controllers/ListUsersController";
-import { makeUserRepository } from "./makeUserRepository";
 
 export function makeListUsersController(fastify: FastifyInstance) {
   const userRepository = makeUserRepository(fastify);
-  const listUsersUseCase = new ListUsersUseCase(userRepository);
+  const listUsersUseCase = makeListUsersUseCase(userRepository);
   return new ListUsersController(listUsersUseCase);
 }
