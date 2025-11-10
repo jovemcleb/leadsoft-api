@@ -5,7 +5,7 @@ import {
   FastifyRequest,
 } from "fastify";
 import fp from "fastify-plugin";
-import { UserRole } from "../../users/domain/entities/User";
+import { UserRole } from "../../modules/users/domain/entities/User";
 
 const authorization: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   fastify.decorate("authorize", (allowedRoles: UserRole[]) => {

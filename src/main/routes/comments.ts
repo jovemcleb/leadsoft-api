@@ -1,10 +1,13 @@
 import { FastifyInstance } from "fastify";
-import { makeCreateCommentController } from "../../comments/presentation/factories/makeCreateCommentController";
-import { makeDeleteCommentController } from "../../comments/presentation/factories/makeDeleteCommentController";
-import { makeListCommentsController } from "../../comments/presentation/factories/makeListCommentsController";
-import { createCommentSchema } from "../../comments/presentation/schemas/createCommentSchema";
-import { deleteCommentSchema } from "../../comments/presentation/schemas/deleteCommentSchema";
-import { listCommentsSchema } from "../../comments/presentation/schemas/listCommentsSchema";
+
+import { makeCreateCommentController } from "../../modules/comments/presentation/factories/makeCreateCommentController";
+import { makeDeleteCommentController } from "../../modules/comments/presentation/factories/makeDeleteCommentController";
+import { makeListCommentsController } from "../../modules/comments/presentation/factories/makeListCommentsController";
+
+import { createCommentSchema } from "../../modules/comments/presentation/schemas/createCommentSchema";
+import { deleteCommentSchema } from "../../modules/comments/presentation/schemas/deleteCommentSchema";
+import { listCommentsSchema } from "../../modules/comments/presentation/schemas/listCommentsSchema";
+
 import { routeAdapter } from "../../shared/adapters/routeAdapter";
 
 export async function commentRoutes(fastify: FastifyInstance) {

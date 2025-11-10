@@ -1,18 +1,19 @@
 import { FastifyInstance, FastifyPluginAsync } from "fastify";
 import { routeAdapter } from "../../shared/adapters/routeAdapter";
 
-import { makeCreateUserController } from "../../users/presentation/factories/makeCreateUserController";
-import { makeDeleteUserController } from "../../users/presentation/factories/makeDeleteUserController";
-import { makeGetUserController } from "../../users/presentation/factories/makeGetUserController";
-import { makeListUsersController } from "../../users/presentation/factories/makeListUsersController";
-import { makeLoginController } from "../../users/presentation/factories/makeLoginController";
-import { makeUpdateUserController } from "../../users/presentation/factories/makeUpdateUserController";
-import { createUserRouteSchema } from "../../users/presentation/schemas/createUserSchema";
-import { deleteUserRouteSchema } from "../../users/presentation/schemas/deleteUserSchema";
-import { getUserRouteSchema } from "../../users/presentation/schemas/getUserSchema";
-import { listUsersRouteSchema } from "../../users/presentation/schemas/listUsersSchema";
-import { loginRouteSchema } from "../../users/presentation/schemas/loginSchema";
-import { updateUserRouteSchema } from "../../users/presentation/schemas/updateUserSchema";
+import { makeCreateUserController } from "../../modules/users/presentation/factories/makeCreateUserController";
+import { makeDeleteUserController } from "../../modules/users/presentation/factories/makeDeleteUserController";
+import { makeGetUserController } from "../../modules/users/presentation/factories/makeGetUserController";
+import { makeListUsersController } from "../../modules/users/presentation/factories/makeListUsersController";
+import { makeLoginController } from "../../modules/users/presentation/factories/makeLoginController";
+import { makeUpdateUserController } from "../../modules/users/presentation/factories/makeUpdateUserController";
+
+import { createUserRouteSchema } from "../../modules/users/presentation/schemas/createUserSchema";
+import { deleteUserRouteSchema } from "../../modules/users/presentation/schemas/deleteUserSchema";
+import { getUserRouteSchema } from "../../modules/users/presentation/schemas/getUserSchema";
+import { listUsersRouteSchema } from "../../modules/users/presentation/schemas/listUsersSchema";
+import { loginRouteSchema } from "../../modules/users/presentation/schemas/loginSchema";
+import { updateUserRouteSchema } from "../../modules/users/presentation/schemas/updateUserSchema";
 
 export const userRoutes: FastifyPluginAsync = async (
   fastify: FastifyInstance
