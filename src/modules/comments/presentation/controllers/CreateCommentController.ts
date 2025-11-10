@@ -2,6 +2,7 @@ import { FastifyRequest } from "fastify";
 import { BadRequest } from "../../../../shared/errors/BadRequest";
 import { NotFound } from "../../../../shared/errors/NotFound";
 import { Controller, IResponse } from "../../../../shared/interfaces/IController";
+import { verifyRecaptcha } from "../../../../shared/adapters/RecaptchaAdapter";
 import { CreateCommentUseCase } from "../../application/CreateCommentUseCase";
 import {
   CreateCommentBody,
@@ -13,14 +14,33 @@ export class CreateCommentController implements Controller {
 
   async handle(
     request: FastifyRequest<{
-      Body: CreateCommentBody;
+      Body: CreateCommentBody & { recaptchaToken: string };
       Params: CreateCommentParams;
     }>
   ): Promise<IResponse> {
     try {
-      const { content } = request.body;
+      const { content, recaptchaToken } = request.body;
       const { targetUserId } = request.params;
       const userId = request.user.account.id;
+
+      // Verificar reCAPTCHA (obrigatório)
+      if (!recaptchaToken) {
+        return {
+          statusCode: 400,
+          body: { error: "reCAPTCHA token is required" },
+        };
+      }
+
+      const recaptchaResult = await verifyRecaptcha(
+        recaptchaToken,
+        "comment"
+      );
+      if (!recaptchaResult.success) {
+        return {
+          statusCode: 403,
+          body: { error: `reCAPTCHA verification failed: ${recaptchaResult.error}` },
+        };
+      }
 
       const comment = await this.createCommentUseCase.execute({
         userId,

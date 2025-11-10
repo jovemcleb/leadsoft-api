@@ -1,6 +1,7 @@
 import { FastifyRequest } from "fastify";
 
 import { ImageUploadAdapter } from "../../../../shared/adapters/ImageUploadAdapter";
+import { verifyRecaptcha } from "../../../../shared/adapters/RecaptchaAdapter";
 import { BadRequest } from "../../../../shared/errors/BadRequest";
 import { UserAlreadyExists } from "../../../../shared/errors/UserAlreadyExists";
 import {
@@ -26,15 +27,37 @@ export class CreateUserController implements Controller {
       const formData: Record<string, any> = {};
       let imageBuffer: Buffer | null = null;
       let imageFilename: string = "";
+      let recaptchaToken: string | null = null;
 
       for await (const part of parts) {
         if (part.type === "field") {
-          formData[part.fieldname] = part.value;
+          if (part.fieldname === "recaptchaToken") {
+            recaptchaToken = String(part.value);
+          } else {
+            formData[part.fieldname] = part.value;
+          }
         } else if (part.type === "file" && part.fieldname === "image") {
           const file = part as MultipartFile;
           imageBuffer = await file.toBuffer();
           imageFilename = file.filename;
         }
+      }
+
+      if (!recaptchaToken) {
+        return {
+          statusCode: 400,
+          body: { error: "reCAPTCHA token is required" },
+        };
+      }
+
+      const recaptchaResult = await verifyRecaptcha(recaptchaToken, "register");
+      if (!recaptchaResult.success) {
+        return {
+          statusCode: 403,
+          body: {
+            error: `reCAPTCHA verification failed: ${recaptchaResult.error}`,
+          },
+        };
       }
 
       const validationResult = createUserSchema.safeParse(formData);

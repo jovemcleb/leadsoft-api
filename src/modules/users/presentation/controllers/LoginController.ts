@@ -1,4 +1,5 @@
 import { FastifyRequest } from "fastify";
+import { verifyRecaptcha } from "../../../../shared/adapters/RecaptchaAdapter";
 import {
   Controller,
   IResponse,
@@ -11,10 +12,30 @@ export class LoginController implements Controller {
   constructor(private readonly loginUseCase: LoginUseCase) {}
 
   async handle(
-    request: FastifyRequest<{ Body: LoginBody }>
+    request: FastifyRequest<{ Body: LoginBody & { recaptchaToken: string } }>
   ): Promise<IResponse> {
     try {
       const body = request.body;
+
+      if (!body.recaptchaToken) {
+        return {
+          statusCode: 400,
+          body: { error: "reCAPTCHA token is required" },
+        };
+      }
+
+      const recaptchaResult = await verifyRecaptcha(
+        body.recaptchaToken,
+        "login"
+      );
+      if (!recaptchaResult.success) {
+        return {
+          statusCode: 403,
+          body: {
+            error: `reCAPTCHA verification failed: ${recaptchaResult.error}`,
+          },
+        };
+      }
 
       const result = await this.loginUseCase.execute({
         email: body.email,
