@@ -16,6 +16,7 @@ export class UserRepositoryAdapter implements UserRepository {
     try {
       const userId = UserId.create();
       const id = `Users/${userId.value}`;
+      const now = new Date().toISOString();
 
       const doc: UserDocument = {
         id: userId.value,
@@ -27,6 +28,8 @@ export class UserRepositoryAdapter implements UserRepository {
         description: user.description,
         role: user.role || "candidate",
         pathImage: user.pathImage,
+        createdAt: now,
+        updatedAt: now,
       };
 
       await session.store(doc, id);
@@ -65,7 +68,9 @@ export class UserRepositoryAdapter implements UserRepository {
         new Date(doc.birthdate),
         doc.description,
         doc.role,
-        doc.pathImage
+        doc.pathImage,
+        new Date(doc.createdAt),
+        new Date(doc.updatedAt)
       );
     } finally {
       session.dispose();
@@ -91,7 +96,9 @@ export class UserRepositoryAdapter implements UserRepository {
         new Date(doc.birthdate),
         doc.description,
         doc.role,
-        doc.pathImage
+        doc.pathImage,
+        new Date(doc.createdAt),
+        new Date(doc.updatedAt)
       );
     } finally {
       session.dispose();
@@ -121,7 +128,9 @@ export class UserRepositoryAdapter implements UserRepository {
         new Date(doc.birthdate),
         doc.description,
         doc.role,
-        doc.pathImage
+        doc.pathImage,
+        new Date(doc.createdAt),
+        new Date(doc.updatedAt)
       );
     } finally {
       session.dispose();
@@ -186,7 +195,9 @@ export class UserRepositoryAdapter implements UserRepository {
           new Date(doc.birthdate),
           doc.description,
           doc.role,
-          doc.pathImage
+          doc.pathImage,
+          new Date(doc.createdAt),
+          new Date(doc.updatedAt)
         );
       });
     } finally {

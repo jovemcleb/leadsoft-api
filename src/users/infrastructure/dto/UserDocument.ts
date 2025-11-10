@@ -8,4 +8,6 @@ export type UserDocument = {
   description: string;
   role: "candidate" | "admin";
   pathImage?: string;
+  createdAt: string;
+  updatedAt: string;
 };
