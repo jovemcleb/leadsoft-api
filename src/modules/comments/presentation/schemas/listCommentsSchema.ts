@@ -1,7 +1,9 @@
 import { z } from "zod";
 
 export const listCommentsParamsSchema = z.object({
-  targetUserId: z.uuid("ID do usuário inválido"),
+  targetUserId: z
+    .uuid("ID do usuário inválido")
+    .describe("ID do usuário cujos comentários serão listados"),
 });
 
 export const listCommentsResponseSchema = z.object({
@@ -25,6 +27,9 @@ export const listCommentsRouteSchema = {
   params: listCommentsParamsSchema,
   response: {
     200: listCommentsResponseSchema,
+    404: z.object({
+      error: z.string().describe("Usuário não encontrado"),
+    }),
   },
 };
 

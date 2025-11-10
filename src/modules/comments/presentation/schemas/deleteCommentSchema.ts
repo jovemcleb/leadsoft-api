@@ -1,7 +1,12 @@
 import { z } from "zod";
 
 export const deleteCommentParamsSchema = z.object({
-  commentId: z.uuid("ID do comentário inválido"),
+  targetUserId: z
+    .uuid("ID do usuário inválido")
+    .describe("ID do usuário que recebeu o comentário"),
+  commentId: z
+    .uuid("ID do comentário inválido")
+    .describe("ID do comentário a ser deletado"),
 });
 
 export const deleteCommentResponseSchema = z.object({
@@ -12,15 +17,17 @@ export const deleteCommentRouteSchema = {
   tags: ["Comments"],
   summary: "Deletar um comentário",
   description:
-    "Endpoint para deletar um comentário. Apenas o autor ou um admin pode deletar. Requer autenticação.",
+    "Endpoint para deletar um comentário. Apenas o autor do comentário ou um administrador podem deletar. Requer autenticação.",
   params: deleteCommentParamsSchema,
   response: {
     200: deleteCommentResponseSchema,
     403: z.object({
-      error: z.string(),
+      error: z
+        .string()
+        .describe("Sem permissão. Apenas o autor ou admin podem deletar."),
     }),
     404: z.object({
-      error: z.string(),
+      error: z.string().describe("Comentário não encontrado."),
     }),
   },
 };
@@ -30,10 +37,12 @@ export const deleteCommentSchema = {
   response: {
     200: deleteCommentResponseSchema,
     403: z.object({
-      error: z.string(),
+      error: z
+        .string()
+        .describe("Sem permissão. Apenas o autor ou admin podem deletar."),
     }),
     404: z.object({
-      error: z.string(),
+      error: z.string().describe("Comentário não encontrado."),
     }),
   },
 };

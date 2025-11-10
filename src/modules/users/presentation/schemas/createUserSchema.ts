@@ -55,6 +55,12 @@ export const createUserRouteSchema = {
     201: z.object({
       id: z.uuid().describe("ID do usuário criado."),
     }),
+    400: z.object({
+      error: z.string().describe("Erro de validação dos dados."),
+    }),
+    409: z.object({
+      error: z.string().describe("Email ou CPF já cadastrado."),
+    }),
   },
 };
 

@@ -4,9 +4,9 @@ import { makeCreateCommentController } from "../../modules/comments/presentation
 import { makeDeleteCommentController } from "../../modules/comments/presentation/factories/makeDeleteCommentController";
 import { makeListCommentsController } from "../../modules/comments/presentation/factories/makeListCommentsController";
 
-import { createCommentSchema } from "../../modules/comments/presentation/schemas/createCommentSchema";
-import { deleteCommentSchema } from "../../modules/comments/presentation/schemas/deleteCommentSchema";
-import { listCommentsSchema } from "../../modules/comments/presentation/schemas/listCommentsSchema";
+import { createCommentRouteSchema } from "../../modules/comments/presentation/schemas/createCommentSchema";
+import { deleteCommentRouteSchema } from "../../modules/comments/presentation/schemas/deleteCommentSchema";
+import { listCommentsRouteSchema } from "../../modules/comments/presentation/schemas/listCommentsSchema";
 
 import { routeAdapter } from "../../shared/adapters/routeAdapter";
 
@@ -14,7 +14,7 @@ export async function commentRoutes(fastify: FastifyInstance) {
   fastify.post(
     "/users/:targetUserId/comments",
     {
-      schema: createCommentSchema,
+      schema: createCommentRouteSchema,
       onRequest: [fastify.authenticate],
     },
     routeAdapter(makeCreateCommentController(fastify))
@@ -23,16 +23,16 @@ export async function commentRoutes(fastify: FastifyInstance) {
   fastify.get(
     "/users/:targetUserId/comments",
     {
-      schema: listCommentsSchema,
+      schema: listCommentsRouteSchema,
       onRequest: [fastify.authenticate],
     },
     routeAdapter(makeListCommentsController(fastify))
   );
 
   fastify.delete(
-    "/comments/:commentId",
+    "/users/:targetUserId/comments/:commentId",
     {
-      schema: deleteCommentSchema,
+      schema: deleteCommentRouteSchema,
       onRequest: [fastify.authenticate],
     },
     routeAdapter(makeDeleteCommentController(fastify))
