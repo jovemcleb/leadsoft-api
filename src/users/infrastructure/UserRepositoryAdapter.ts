@@ -1,0 +1,129 @@
+import DocumentStore from "ravendb";
+import { CreateUserInput } from "../application/dto/CreateUserInput";
+import { CreateUserOutput } from "../application/dto/CreateUserOutput";
+import { User } from "../domain/entities/User";
+import { UserRepository } from "../domain/ports/UserRepository";
+import { UserId } from "../domain/value-objects/UserId";
+import { UserDocument } from "./dto/UserDocument";
+
+export class UserRepositoryAdapter implements UserRepository {
+  constructor(private readonly store: DocumentStore) {}
+
+  async create(user: CreateUserInput): Promise<CreateUserOutput> {
+    const session = this.store.openSession();
+
+    try {
+      const userId = UserId.create();
+      const id = `Users/${userId.value}`;
+
+      const doc: UserDocument = {
+        id: userId.value,
+        name: user.name,
+        cpf: user.cpf,
+        email: user.email,
+        password: user.password,
+        birthdate: user.birthdate.toISOString(),
+        description: user.description,
+        role: user.role || "candidate",
+        pathImage: user.pathImage,
+      };
+
+      await session.store(doc, id);
+
+      const metadata = session.advanced.getMetadataFor(doc);
+      metadata["@collection"] = "Users";
+
+      await session.saveChanges();
+
+      return { id: userId.value };
+    } finally {
+      session.dispose();
+    }
+  }
+
+  async findByEmail(email: string): Promise<User | null> {
+    const session = this.store.openSession();
+
+    try {
+      const doc = await session
+        .query<UserDocument>({ collection: "Users" })
+        .whereEquals("email", email)
+        .waitForNonStaleResults()
+        .firstOrNull();
+
+      if (!doc) return null;
+
+      const cleanId = doc.id.includes("/") ? doc.id.split("/")[1] : doc.id;
+
+      return new User(
+        UserId.fromString(cleanId),
+        doc.name,
+        doc.cpf,
+        doc.email,
+        doc.password,
+        new Date(doc.birthdate),
+        doc.description,
+        doc.role,
+        doc.pathImage
+      );
+    } finally {
+      session.dispose();
+    }
+  }
+
+  async findById(id: string): Promise<User | null> {
+    const session = this.store.openSession();
+
+    try {
+      const doc = await session.load<UserDocument>(`Users/${id}`);
+
+      if (!doc) return null;
+
+      const cleanId = doc.id.includes("/") ? doc.id.split("/")[1] : doc.id;
+
+      return new User(
+        UserId.fromString(cleanId),
+        doc.name,
+        doc.cpf,
+        doc.email,
+        doc.password,
+        new Date(doc.birthdate),
+        doc.description,
+        doc.role,
+        doc.pathImage
+      );
+    } finally {
+      session.dispose();
+    }
+  }
+
+  async findByCpf(cpf: string): Promise<User | null> {
+    const session = this.store.openSession();
+
+    try {
+      const doc = await session
+        .query<UserDocument>({ collection: "Users" })
+        .whereEquals("cpf", cpf)
+        .waitForNonStaleResults()
+        .firstOrNull();
+
+      if (!doc) return null;
+
+      const cleanId = doc.id.includes("/") ? doc.id.split("/")[1] : doc.id;
+
+      return new User(
+        UserId.fromString(cleanId),
+        doc.name,
+        doc.cpf,
+        doc.email,
+        doc.password,
+        new Date(doc.birthdate),
+        doc.description,
+        doc.role,
+        doc.pathImage
+      );
+    } finally {
+      session.dispose();
+    }
+  }
+}
