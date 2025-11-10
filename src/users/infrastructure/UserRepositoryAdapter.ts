@@ -138,7 +138,6 @@ export class UserRepositoryAdapter implements UserRepository {
         throw new Error("User not found");
       }
 
-      // Atualiza apenas os campos fornecidos
       Object.entries(user).forEach(([key, value]) => {
         if (key !== "id" && value !== undefined) {
           if (key === "birthdate" && value instanceof Date) {
@@ -150,6 +149,46 @@ export class UserRepositoryAdapter implements UserRepository {
       });
 
       await session.saveChanges();
+    } finally {
+      session.dispose();
+    }
+  }
+
+  async delete(id: string): Promise<void> {
+    const session = this.store.openSession();
+
+    try {
+      await session.delete(`Users/${id}`);
+      await session.saveChanges();
+    } finally {
+      session.dispose();
+    }
+  }
+
+  async findAll(): Promise<User[]> {
+    const session = this.store.openSession();
+
+    try {
+      const docs = await session
+        .query<UserDocument>({ collection: "Users" })
+        .waitForNonStaleResults()
+        .all();
+
+      return docs.map((doc) => {
+        const cleanId = doc.id.includes("/") ? doc.id.split("/")[1] : doc.id;
+
+        return new User(
+          UserId.fromString(cleanId),
+          doc.name,
+          doc.cpf,
+          doc.email,
+          doc.password,
+          new Date(doc.birthdate),
+          doc.description,
+          doc.role,
+          doc.pathImage
+        );
+      });
     } finally {
       session.dispose();
     }

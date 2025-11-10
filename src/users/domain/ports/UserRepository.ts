@@ -10,4 +10,6 @@ export abstract class UserRepository {
   abstract findByEmail(email: string): Promise<User | null>;
   abstract findByCpf(cpf: string): Promise<User | null>;
   abstract update(user: UpdateUserInput): Promise<void>;
+  abstract delete(id: string): Promise<void>;
+  abstract findAll(): Promise<User[]>;
 }

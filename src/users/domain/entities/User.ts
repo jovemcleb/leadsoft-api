@@ -72,6 +72,19 @@ export class User {
     return this._pathImage;
   }
 
+  toPublicDTO() {
+    return {
+      id: this._id.value,
+      name: this._name,
+      cpf: this._cpf,
+      email: this._email,
+      birthdate: this._birthdate.toISOString(),
+      description: this._description,
+      role: this._role,
+      pathImage: this._pathImage,
+    };
+  }
+
   static create(user: CreateUserInput): User {
     return new User(
       UserId.create(),
