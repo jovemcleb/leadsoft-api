@@ -18,12 +18,11 @@ export class UpdateUserUseCase {
       throw new Forbidden("Você só pode atualizar seu próprio perfil");
     }
 
-    const dataToUpdate: UpdateUserInput = { ...input };
     if (input.password) {
-      dataToUpdate.password = await hash(input.password);
+      input.password = await hash(input.password);
     }
 
-    await this.userRepository.update(dataToUpdate);
+    await this.userRepository.update(input);
 
     return { message: "Usuário atualizado com sucesso" };
   }
