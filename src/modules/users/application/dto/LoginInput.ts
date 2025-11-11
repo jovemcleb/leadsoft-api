@@ -1,3 +1,4 @@
 import { LoginBody } from "../../presentation/schemas/loginSchema";
 
-export type LoginInput = LoginBody;
+// The application layer only needs email and password for authentication.
+export type LoginInput = Pick<LoginBody, "email" | "password">;

@@ -6,6 +6,7 @@ const loginBodySchema = z.object({
     .string()
     .min(4, "Senha deve ter no mínimo 4 caracteres")
     .describe("Senha do usuário"),
+  recaptchaToken: z.string().describe("Token reCAPTCHA v3 enviado pelo cliente"),
 });
 
 export const loginRouteSchema = {
