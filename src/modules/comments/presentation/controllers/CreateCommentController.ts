@@ -1,8 +1,11 @@
 import { FastifyRequest } from "fastify";
+import { verifyRecaptcha } from "../../../../shared/adapters/RecaptchaAdapter";
 import { BadRequest } from "../../../../shared/errors/BadRequest";
 import { NotFound } from "../../../../shared/errors/NotFound";
-import { Controller, IResponse } from "../../../../shared/interfaces/IController";
-import { verifyRecaptcha } from "../../../../shared/adapters/RecaptchaAdapter";
+import {
+  Controller,
+  IResponse,
+} from "../../../../shared/interfaces/IController";
 import { CreateCommentUseCase } from "../../application/CreateCommentUseCase";
 import {
   CreateCommentBody,
@@ -23,7 +26,6 @@ export class CreateCommentController implements Controller {
       const { targetUserId } = request.params;
       const userId = request.user.account.id;
 
-      // Verificar reCAPTCHA (obrigatório)
       if (!recaptchaToken) {
         return {
           statusCode: 400,
@@ -31,14 +33,13 @@ export class CreateCommentController implements Controller {
         };
       }
 
-      const recaptchaResult = await verifyRecaptcha(
-        recaptchaToken,
-        "comment"
-      );
+      const recaptchaResult = await verifyRecaptcha(recaptchaToken, "comment");
       if (!recaptchaResult.success) {
         return {
           statusCode: 403,
-          body: { error: `reCAPTCHA verification failed: ${recaptchaResult.error}` },
+          body: {
+            error: `reCAPTCHA verification failed: ${recaptchaResult.error}`,
+          },
         };
       }
 
