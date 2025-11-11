@@ -2,6 +2,7 @@ import { FastifyInstance, FastifyPluginAsync } from "fastify";
 import { routeAdapter } from "../../shared/adapters/routeAdapter";
 
 import { makeCreateUserController } from "../../modules/users/presentation/factories/makeCreateUserController";
+import { makeCreateAdminUserController } from "../../modules/users/presentation/factories/makeCreateAdminUserController";
 import { makeDeleteUserController } from "../../modules/users/presentation/factories/makeDeleteUserController";
 import { makeGetUserController } from "../../modules/users/presentation/factories/makeGetUserController";
 import { makeListUsersController } from "../../modules/users/presentation/factories/makeListUsersController";
@@ -14,6 +15,7 @@ import { listUsersRouteSchema } from "../../modules/users/presentation/schemas/l
 import { loginRouteSchema } from "../../modules/users/presentation/schemas/loginSchema";
 import { updateUserRouteSchema } from "../../modules/users/presentation/schemas/updateUserSchema";
 import { createUserRouteSchema } from "../../modules/users/presentation/schemas/createUserSchema";
+import { createAdminUserRouteSchema } from "../../modules/users/presentation/schemas/createAdminUserSchema";
 
 export const userRoutes: FastifyPluginAsync = async (
   fastify: FastifyInstance
@@ -40,6 +42,15 @@ export const userRoutes: FastifyPluginAsync = async (
     "/users",
     { schema: createUserRouteSchema },
     routeAdapter(makeCreateUserController(fastify))
+  );
+
+  fastify.post(
+    "/admin/users",
+    {
+      schema: createAdminUserRouteSchema,
+      onRequest: [fastify.authenticate, fastify.authorize(["admin"])],
+    },
+    routeAdapter(makeCreateAdminUserController(fastify))
   );
 
   fastify.post(
