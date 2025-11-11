@@ -11,5 +11,5 @@ export function makeCreateCommentController(fastify: FastifyInstance) {
     commentRepository,
     userRepository
   );
-  return new CreateCommentController(createCommentUseCase);
+  return new CreateCommentController(createCommentUseCase, userRepository);
 }

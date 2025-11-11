@@ -11,6 +11,7 @@ export const listCommentsResponseSchema = z.object({
     z.object({
       id: z.uuid().describe("ID do comentário"),
       userId: z.uuid().describe("ID do usuário que fez o comentário"),
+      userName: z.string().describe("Nome do usuário que fez o comentário"),
       targetUserId: z.uuid().describe("ID do usuário que recebeu o comentário"),
       content: z.string().describe("Conteúdo do comentário"),
       createdAt: z.date().describe("Data de criação do comentário"),

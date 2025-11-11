@@ -6,6 +6,7 @@ import {
   Controller,
   IResponse,
 } from "../../../../shared/interfaces/IController";
+import { UserRepository } from "../../../users/domain/ports/UserRepository";
 import { CreateCommentUseCase } from "../../application/CreateCommentUseCase";
 import {
   CreateCommentBody,
@@ -13,7 +14,10 @@ import {
 } from "../schemas/createCommentSchema";
 
 export class CreateCommentController implements Controller {
-  constructor(private readonly createCommentUseCase: CreateCommentUseCase) {}
+  constructor(
+    private readonly createCommentUseCase: CreateCommentUseCase,
+    private readonly userRepository: UserRepository
+  ) {}
 
   async handle(
     request: FastifyRequest<{
@@ -49,9 +53,15 @@ export class CreateCommentController implements Controller {
         content,
       });
 
+      // Buscar o nome do usuário
+      const user = await this.userRepository.findById(userId);
+
       return {
         statusCode: 201,
-        body: comment.toPublicDTO(),
+        body: {
+          ...comment.toPublicDTO(),
+          userName: user?.name || "Usuário desconhecido",
+        },
       };
     } catch (error) {
       if (error instanceof NotFound) {
