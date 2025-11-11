@@ -8,6 +8,7 @@ import {
   Controller,
   IResponse,
 } from "../../../../shared/interfaces/IController";
+import { IJwtAdapter } from "../../../../shared/interfaces/IJwtAdapter";
 
 import { MultipartFile } from "@fastify/multipart";
 import { ZodError } from "zod";
@@ -17,7 +18,8 @@ import { createUserSchema } from "../schemas/createUserSchema";
 export class CreateUserController implements Controller {
   constructor(
     private readonly createUserUseCase: CreateUserUseCase,
-    private readonly imageUploadAdapter: ImageUploadAdapter
+    private readonly imageUploadAdapter: ImageUploadAdapter,
+    private readonly jwtAdapter: IJwtAdapter
   ) {}
 
   async handle(request: FastifyRequest): Promise<IResponse> {
@@ -71,13 +73,19 @@ export class CreateUserController implements Controller {
 
       const validatedData = validationResult.data;
 
-      let processedImage: Buffer | undefined;
+      let processedImage:
+        | { buffer: Buffer; mimeType?: string; filename?: string }
+        | undefined;
       if (imageBuffer) {
         const processed = await this.imageUploadAdapter.validateAndProcessImage(
           imageBuffer,
           imageFilename
         );
-        processedImage = processed.buffer;
+        processedImage = {
+          buffer: processed.buffer,
+          mimeType: processed.mimeType,
+          filename: processed.filename,
+        };
       }
 
       const created = await this.createUserUseCase.execute(
@@ -85,9 +93,23 @@ export class CreateUserController implements Controller {
         processedImage
       );
 
+      // Gerar token JWT para login automático
+      const token = this.jwtAdapter.sign(
+        {
+          account: {
+            id: created.id,
+            role: [validatedData.role || "candidate"],
+          },
+        },
+        { expiresIn: "1d" }
+      );
+
       return {
         statusCode: 201,
-        body: created,
+        body: {
+          id: created.id,
+          token,
+        },
       };
     } catch (error) {
       if (error instanceof UserAlreadyExists) {

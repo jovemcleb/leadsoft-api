@@ -49,13 +49,17 @@ export class CreateAdminUserController implements Controller {
 
       const validatedData = validationResult.data;
 
-      let processedImage: Buffer | undefined;
+      let processedImage: { buffer: Buffer; mimeType?: string; filename?: string } | undefined;
       if (imageBuffer) {
         const processed = await this.imageUploadAdapter.validateAndProcessImage(
           imageBuffer,
           imageFilename
         );
-        processedImage = processed.buffer;
+        processedImage = {
+          buffer: processed.buffer,
+          mimeType: processed.mimeType,
+          filename: processed.filename,
+        };
       }
 
       const created = await this.createUserUseCase.execute(

@@ -1,12 +1,12 @@
 import { hash } from "argon2";
 import { UserAlreadyExists } from "../../../shared/errors/UserAlreadyExists";
-import { UserRepository } from "../domain/ports/UserRepository";
+import { ImageData, UserRepository } from "../domain/ports/UserRepository";
 import { CreateUserInput } from "./dto/CreateUserInput";
 
 export class CreateUserUseCase {
   constructor(private readonly userRepository: UserRepository) {}
 
-  async execute(user: CreateUserInput, imageBuffer?: Buffer) {
+  async execute(user: CreateUserInput, image?: Buffer | ImageData) {
     const emailExists = await this.userRepository.findByEmail(user.email);
 
     if (emailExists) {
@@ -26,7 +26,7 @@ export class CreateUserUseCase {
         ...user,
         password: hashedPassword,
       },
-      imageBuffer
+      image
     );
 
     return newUser;

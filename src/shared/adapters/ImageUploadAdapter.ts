@@ -42,18 +42,19 @@ export class ImageUploadAdapter {
         );
       }
 
-      const optimizedBuffer = await sharp(fileBuffer)
-        .resize(this.REQUIRED_WIDTH, this.REQUIRED_HEIGHT, {
-          fit: "cover",
-          position: "center",
-        })
-        .jpeg({ quality: 90, progressive: true })
-        .toBuffer();
+      // Não processar a imagem, apenas retornar o buffer original
+      let mimeType: string;
 
-      const mimeType = "image/jpeg";
+      if (metadata.format === "png") {
+        mimeType = "image/png";
+      } else if (metadata.format === "webp") {
+        mimeType = "image/webp";
+      } else {
+        mimeType = "image/jpeg";
+      }
 
       return {
-        buffer: optimizedBuffer,
+        buffer: fileBuffer, // Retorna o buffer original sem processamento
         mimeType,
         filename: this.sanitizeFilename(filename),
       };

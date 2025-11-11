@@ -11,6 +11,10 @@ async function ravenDBConnector(fastify: FastifyInstance) {
 
   const store = new DocumentStore(env.RAVEN_DB_URL, env.RAVEN_DB_DATABASE);
 
+  // Configure conventions para garantir tratamento correto de dados binários
+  // Desabilitar transformações que podem corromper dados binários
+  store.conventions.useOptimisticConcurrency = false;
+  
   try {
     store.initialize();
     fastify.log.info("Connected to RavenDB successfully.");

@@ -51,26 +51,10 @@ export const createUserRouteSchema = {
   description:
     "Endpoint para criar um novo usuário com upload de foto de perfil (1080x1080px). Retorna o ID do usuário criado.",
   consumes: ["multipart/form-data"],
-  body: z.object({
-    name: z.string().min(2, "Nome deve ter no mínimo 2 caracteres"),
-    cpf: z
-      .string()
-      .regex(
-        /^\d{3}\.\d{3}\.\d{3}-\d{2}$|^\d{11}$/,
-        "CPF deve estar no formato XXX.XXX.XXX-XX ou apenas números"
-      )
-      .refine(isValidCPF, "CPF inválido"),
-    email: z.email("Email inválido"),
-    password: z.string().min(4, "Senha deve ter no mínimo 4 caracteres"),
-    birthdate: z.coerce.date(),
-    description: z
-      .string()
-      .max(500, "Descrição deve ter no máximo 500 caracteres"),
-    image: z.instanceof(File).optional(),
-  }),
   response: {
     201: z.object({
       id: z.uuid().describe("ID do usuário criado."),
+      token: z.string().describe("Token JWT para login automático."),
     }),
     400: z.object({
       error: z.string().describe("Erro de validação dos dados ou imagem."),

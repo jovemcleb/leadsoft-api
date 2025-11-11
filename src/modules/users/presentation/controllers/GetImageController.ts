@@ -15,9 +15,9 @@ export class GetImageController implements Controller {
     try {
       const { userId } = request.params;
 
-      const imageBuffer = await this.userRepository.getImageBuffer(userId);
+      const imageResult = await this.userRepository.getImageBuffer(userId);
 
-      if (!imageBuffer) {
+      if (!imageResult) {
         return {
           statusCode: 404,
           body: { error: "Imagem não encontrada" },
@@ -26,7 +26,10 @@ export class GetImageController implements Controller {
 
       return {
         statusCode: 200,
-        body: imageBuffer,
+        body: {
+          buffer: imageResult.buffer,
+          contentType: imageResult.contentType,
+        },
       };
     } catch (error) {
       if (error instanceof NotFound) {
