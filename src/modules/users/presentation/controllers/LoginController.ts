@@ -12,7 +12,7 @@ export class LoginController implements Controller {
   constructor(private readonly loginUseCase: LoginUseCase) {}
 
   async handle(
-    request: FastifyRequest<{ Body: LoginBody & { recaptchaToken: string } }>
+    request: FastifyRequest<{ Body: LoginBody }>
   ): Promise<IResponse> {
     try {
       const body = request.body;
@@ -47,6 +47,7 @@ export class LoginController implements Controller {
         body: result,
       };
     } catch (error) {
+      console.error("LoginController error:", error);
       if (error instanceof InvalidCredentials) {
         return {
           statusCode: 401,
