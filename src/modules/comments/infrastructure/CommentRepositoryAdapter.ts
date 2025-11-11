@@ -24,6 +24,9 @@ export class CommentRepositoryAdapter implements CommentRepository {
 
     try {
       const doc: CommentDocument = {
+        "@metadata": {
+          "@collection": "Comments",
+        },
         id: `Comments/${comment.id.value}`,
         userId: comment.userId,
         targetUserId: comment.targetUserId,

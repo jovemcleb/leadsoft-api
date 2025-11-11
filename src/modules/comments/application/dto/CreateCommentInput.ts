@@ -1,6 +1,6 @@
 import { CreateCommentBody } from "../../presentation/schemas/createCommentSchema";
 
-export type CreateCommentInput = CreateCommentBody & {
+export type CreateCommentInput = Omit<CreateCommentBody, "recaptchaToken"> & {
   userId: string;
   targetUserId: string;
 };
